@@ -35,7 +35,7 @@ export default function QuemSomos() {
     <section id="time" className="section">
       <div className="container">
         <SectionHead eyebrow={t('time.eyebrow')} title={t('time.title')} lede={t('time.lede')} />
-        <div className="team-grid reveal">
+        <div className="team-grid reveal reveal-stagger">
           {team.map((p, i) => {
             const isFounder = founderNames.has(p.name);
             const trilhaRole = isFounder ? 'Fundador' : (p.pos.at(-1) ?? '');
@@ -46,6 +46,7 @@ export default function QuemSomos() {
                 target={p.link ? '_blank' : '_self'}
                 rel="noreferrer"
                 className="team-card"
+                style={{ "--i": i } as React.CSSProperties}
                 onClick={() => isFounder ? trackFounderProfileClick(p.name) : trackCurrentMemberProfileClick(p.name, p.role)}
               >
                 <div className="team-photo">

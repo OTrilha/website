@@ -16,14 +16,17 @@ const projects = ['praxis','pixelmind','clariar','juca'].map(name => ({
 export default function CampusPhotoStory() {
  const { locale } = useTranslation();
  const [photos, setPhotos] = useState([community[0], projects[0], community[4]]);
+ const [loaded, setLoaded] = useState<Record<string, boolean>>({});
  useEffect(() => {
   const pool = [...community];
   const take = () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
   setPhotos([take(), projects[Math.floor(Math.random() * projects.length)], take()]);
  }, []);
- return <div className="campus-photo-story">
-  {photos.map((photo, index) => <figure key={index} className={`campus-photo-print ${['campus-photo-class','campus-photo-project','campus-photo-community'][index]}`}>
-   <img draggable={false} src={photo.src} alt={locale === 'pt' ? photo.pt : photo.en} loading="lazy" />
+ return <div id="fotos" className="campus-photo-story">
+  {photos.map((photo, index) => <figure key={index} data-loaded={loaded[photo.src] || undefined} style={{"--i": index} as React.CSSProperties} className={`campus-photo-print reveal ${['campus-photo-class','campus-photo-project','campus-photo-community'][index]}`}>
+   <img draggable={false} src={photo.src} alt={locale === 'pt' ? photo.pt : photo.en}
+    ref={image => { if (image?.complete && image.naturalWidth > 0 && !loaded[photo.src]) queueMicrotask(() => setLoaded(state => ({...state, [photo.src]: true}))); }}
+    onLoad={() => setLoaded(state => ({...state, [photo.src]: true}))} onError={() => setLoaded(state => ({...state, [photo.src]: true}))} />
   </figure>)}
  </div>;
 }

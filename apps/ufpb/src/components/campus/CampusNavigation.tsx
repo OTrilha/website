@@ -1,13 +1,23 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 export default function CampusNavigation() {
 const [open, setOpen] = useState(false);
+const nav = useRef<HTMLElement>(null);
+// The hero fills exactly what is left of the screen under the nav, so it needs the nav's real height.
+useEffect(() => {
+  const element = nav.current;
+  if (!element) return;
+  const home = element.closest<HTMLElement>(".campus-home");
+  const observer = new ResizeObserver(() => { if (!open) home?.style.setProperty("--campus-nav-h", `${element.offsetHeight}px`); });
+  observer.observe(element);
+  return () => observer.disconnect();
+}, [open]);
 const { t, locale, changeLanguage } = useTranslation();
-return (        <nav className={`campus-nav${open ? " campus-nav-open" : ""}`} aria-label={t("campus.text28")}>
+return (        <nav ref={nav} className={`campus-nav${open ? " campus-nav-open" : ""}`} aria-label={t("campus.text28")}>
           <div className="campus-brand-group">          <Link
             href="/"
             className="campus-brand"

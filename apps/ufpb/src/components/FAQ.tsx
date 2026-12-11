@@ -36,7 +36,7 @@ export default function FAQ() {
     <section id="faq" className="section">
       <div className="container">
         <SectionHead eyebrow={t('faq.eyebrow')} title={t('faq.title')} />
-        <div className="faq-list reveal">
+        <div className="faq-list reveal reveal-stagger">
           {questions.map((f, i) => {
             const isTiago = f.easterEgg === 'tiagoColor';
             const answer = isTiago && todayColor ? `${f.a}${todayColor}${colorSuffix}` : f.a;
@@ -44,6 +44,7 @@ export default function FAQ() {
               <div
                 key={i}
                 className={`faq-item ${open === i ? 'open' : ''}`}
+                style={{ '--i': i } as React.CSSProperties}
                 onClick={() => toggle(i)}
               >
                 <button className="faq-q">

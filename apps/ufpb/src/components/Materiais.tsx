@@ -10,7 +10,7 @@ export default function Materiais() {
     <section id="materiais" className="section section--ink">
       <div className="container">
         <div className="mat-wrap">
-          <div className="mat-left">
+          <div className="mat-left reveal">
             <h2
               className="display"
               style={{
@@ -34,9 +34,9 @@ export default function Materiais() {
               <span className="arrow">→</span>
             </a>
           </div>
-          <div className="mat-right">
+          <div className="mat-right reveal reveal-stagger">
             {Object.entries(tracks).map(([k, v], i) => (
-              <a key={k} href={v} className="mat-track">
+              <a key={k} href={v} className="mat-track" style={{ "--i": i } as React.CSSProperties}>
                 <span className="mat-track-num">{String(i + 1).padStart(2, '0')}</span>
                 <span className="mat-track-name">{k}</span>
                 <span className="mat-track-arrow">→</span>
