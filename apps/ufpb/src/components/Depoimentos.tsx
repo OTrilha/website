@@ -12,7 +12,7 @@ export default function Depoimentos() {
     <section id="depoimentos" className="section">
       <div className="container">
         <SectionHead eyebrow={t('depo.eyebrow')} title={t('depo.title')} lede={t('depo.lede')} />
-        <div className="depo-grid reveal">
+        <div className="depo-grid reveal reveal-stagger">
           {featured.map((item, i) => {
             const p = item.person;
             const cohort = p.class ? `${cohortLabel} ${p.class}` : '';
@@ -20,7 +20,7 @@ export default function Depoimentos() {
             const job = p.role.trim();
             const role = [job, company].filter(Boolean).join(' · ');
             return (
-              <figure key={i} className="depo">
+              <figure key={i} className="depo" style={{ "--i": i } as React.CSSProperties}>
                 <div className="depo-topline">
                   <span className="depo-quote-mark" aria-hidden="true">“</span>
                   {cohort && <span className="depo-cohort">{cohort}</span>}

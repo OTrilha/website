@@ -38,7 +38,7 @@ export default function Sobre() {
     <section id="sobre" className="section">
       <div className="container">
         <SectionHead eyebrow={t('sobre.eyebrow')} title={t('sobre.title')} lede={t('sobre.lede')} />
-        <div className="about-tabs" role="tablist" aria-label={locale === 'pt' ? 'Experiências no Trilha' : 'Trilha experiences'}>
+        <div className="about-tabs reveal" role="tablist" aria-label={locale === 'pt' ? 'Experiências no Trilha' : 'Trilha experiences'}>
           {labels.map((label, i) => <button key={label} id={`about-tab-${i}`} role="tab"
             aria-selected={active === i} aria-controls="about-panel" tabIndex={active === i ? 0 : -1}
             onClick={() => setActive(i)} onKeyDown={event => {
@@ -46,7 +46,7 @@ export default function Sobre() {
               if (next !== null) { event.preventDefault(); setActive(next); document.getElementById(`about-tab-${next}`)?.focus(); }
             }}>{label}</button>)}
         </div>
-        <div id="about-panel" className="about-gallery" role="tabpanel" aria-labelledby={`about-tab-${active}`}>
+        <div id="about-panel" className="about-gallery reveal" role="tabpanel" aria-labelledby={`about-tab-${active}`}>
           <div className="about-gallery-image pillar--speakers">
             <SpeakerReveal key={active} photos={GROUP_GALLERIES[pillarIndex]} controls onComplete={() => setActive(i => (i + 1) % 4)} />
           </div>

@@ -2,8 +2,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { ButtonLink } from "@trilha/ui";
 import Link from "next/link";
+import { Fragment } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
-import { ArrowUpRight, ArrowRight, BookOpen, CalendarDays } from "lucide-react";
+import { ArrowUpRight, ArrowRight, ArrowDown, BookOpen, CalendarDays } from "lucide-react";
 import Sobre from "@/components/Sobre";
 import Numbers from "@/components/Numbers";
 import Turmas from "@/components/Turmas";
@@ -19,9 +20,15 @@ import CampusStickers from "./CampusStickers";
 import HeroStickers from "./HeroStickers";
 import CampusPhotoStory from "./CampusPhotoStory";
 
+const count = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+// Each word rises out of its own mask; `--w` orders the stagger across the whole headline.
+function Words({ text, start }: { text: string; start: number }) {
+  return <>{text.trim().split(/\s+/).filter(Boolean).map((word, i) => <Fragment key={i}>{i > 0 && " "}<span className="hero-word" style={{ "--w": start + i } as React.CSSProperties}><span>{word}</span></span></Fragment>)}</>;
+}
+
 export default function CampusHome() {
   useReveal();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   return (
     <TickProvider interval={4500}>
       <div className="campus-home" id="inicio">
@@ -32,8 +39,8 @@ export default function CampusHome() {
             <div className="campus-hero-copy">
               <HeroStickers />
               <span className="campus-eyebrow">{t("campus.text6")}</span>
-              <h1 id="campus-title">{t("campus.text7")}{" "}<br />{t("campus.text8")}<br />
-                <em>{t("campus.text9")}</em>
+              <h1 id="campus-title"><Words text={t("campus.text7")} start={0} />{" "}<br /><Words text={t("campus.text8")} start={count(t("campus.text7"))} /><br />
+                <em><Words text={t("campus.text9")} start={count(t("campus.text7")) + count(t("campus.text8"))} /></em>
               </h1>
               <p>{t("campus.text10")}</p>
               <div className="campus-actions">
@@ -42,11 +49,12 @@ export default function CampusHome() {
                 <Link href="/materiais" className="campus-text-link">{t("campus.text12")}<ArrowUpRight size={17} />
                 </Link>
               </div>
+              <a href="#fotos" className="campus-scroll-cue">{locale === "pt" ? "Veja como é por dentro" : "See it from the inside"}<ArrowDown size={14} /></a>
             </div>
             <CampusPhotoStory />
           </section>
           <section
-            className="campus-shortcuts"
+            className="campus-shortcuts reveal reveal-stagger"
             aria-label={t("campus.text31")}
           >
             <Link href="/aulas">

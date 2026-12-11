@@ -17,12 +17,13 @@ export default function Turmas() {
     <section id="turmas" className="section">
       <div className="container">
         <SectionHead eyebrow={t('turmas.eyebrow')} title={t('turmas.title')} lede={t('turmas.lede')} />
-        <div className="turmas-row reveal">
+        <div className="turmas-row reveal reveal-stagger">
           {items.map((it, i) => (
             <a
               key={i}
               href={`/turmas/${it.period}`}
               className={`turma-card ${active === i ? 'is-active' : ''}`}
+              style={{ '--i': i } as React.CSSProperties}
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
               onClick={() => trackTurmaSectionInteraction('click', it.period)}

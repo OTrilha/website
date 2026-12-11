@@ -5,15 +5,17 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 import { stickerModels as models } from "./stickerModels";
 const source = (model: number) => `/campus/stickers/${models[model]}.png`;
-type Sticker = { id: number; model: number; x: number; y: number; angle: number };
-const initial: Sticker[] = [{id:0, model:0, x:2, y:29, angle:-16}, {id:1, model:1, x:86, y:64, angle:14}];
+type Sticker = { id: number; model: number; x: number; y: number; angle: number; delay?: number; z?: number };
+const initial: Sticker[] = [{id:0, model:0, x:2, y:29, angle:-16}, {id:1, model:1, x:86, y:64, angle:14}, {id:2, model:8, x:80, y:4, angle:10}, {id:3, model:12, x:4, y:84, angle:-12}];
 export default function HeroStickers() {
   const { locale } = useTranslation();
   const [stickers, setStickers] = useState<Sticker[]>([]);
   const layer = useRef<HTMLDivElement>(null);
-  const nextId = useRef(2);
+  const nextId = useRef(initial.length);
   const drag = useRef<{id:number; startX:number; startY:number; x:number; y:number; moved:boolean} | null>(null);
   const suppressClick = useRef(false);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const topZ = useRef(20);
   const desktop = () => window.matchMedia("(min-width: 951px) and (hover: hover) and (pointer: fine)").matches;
   const stickerSize = (width:number) => window.matchMedia("(max-width: 700px)").matches ? 75 : Math.min(165, width * .12);
   const clamp = (x:number, y:number) => {
@@ -22,8 +24,10 @@ export default function HeroStickers() {
     return { x: Math.max(0, Math.min(x, 100 - size / rect.width * 100)), y: Math.max(0, Math.min(y, 100 - size / rect.height * 100)) };
   };
   useEffect(() => {
-    if (!desktop()) { setStickers(initial.map(item => ({...item, ...clamp(item.x, item.y)}))); return; }
-    const count = 5 + Math.floor(Math.random() * 5);
+    // Stickers placed on load arrive one by one; ones the visitor adds appear at once.
+    const entrance = (index: number) => 700 + index * 60;
+    if (!desktop()) { setStickers(initial.map((item, index) => ({...item, ...clamp(item.x, item.y), delay:entrance(index)}))); return; }
+    const count = 9 + Math.floor(Math.random() * 4);
     const available = models.map((_, index) => index);
     const rect = layer.current!.getBoundingClientRect();
     const size = stickerSize(rect.width);
@@ -32,6 +36,7 @@ export default function HeroStickers() {
     const anchors = [
       [14, 23], [76, 17], [88, 56], [64, 82], [17, 76],
       [43, 14], [40, 70], [62, 44], [12, 49],
+      [29, 9], [91, 33], [8, 91], [90, 88], [74, 92], [27, 50],
     ];
     const mirror = Math.random() < .5;
     const generated = Array.from({length:count}, (_, index) => {
@@ -43,13 +48,13 @@ export default function HeroStickers() {
       // Reserve the middle of the copy for reading; only initial placement is constrained.
       const halfWidth = size / rect.width * 50;
       const halfHeight = size / rect.height * 50;
-      if (centerY + halfHeight > 30 && centerY - halfHeight < 68 &&
-          centerX + halfWidth > 34 && centerX - halfWidth < 66) {
-        centerX = centerX < 50 ? 34 - halfWidth : 66 + halfWidth;
+      if (centerY + halfHeight > 28 && centerY - halfHeight < 72 &&
+          centerX + halfWidth > 25 && centerX - halfWidth < 75) {
+        centerX = centerX < 50 ? 25 - halfWidth : 75 + halfWidth;
       }
       const x = centerX - halfWidth;
       const y = centerY - halfHeight;
-      return {id:index, model, ...clamp(x, y), angle:Math.random()*60-30};
+      return {id:index, model, ...clamp(x, y), angle:Math.random()*60-30, delay:entrance(index)};
     });
     nextId.current = count;
     setStickers(generated);
@@ -98,9 +103,10 @@ export default function HeroStickers() {
     };
   }, []);
   return <div ref={layer} className="hero-sticker-playground">
-    {stickers.map(sticker => <button key={sticker.id} type="button" className="hero-play-sticker"
+    {stickers.map(sticker => <button key={sticker.id} type="button"
       aria-label={locale === "pt" ? "Trocar adesivo; arraste para mover" : "Change sticker; drag to move"}
-      style={{left:`${sticker.x}%`,top:`${sticker.y}%`}}
+      className={`hero-play-sticker${dragging === sticker.id ? " is-dragging" : ""}`}
+      style={{left:`${sticker.x}%`,top:`${sticker.y}%`,zIndex:sticker.z,"--d":`${sticker.delay ?? 0}ms`} as React.CSSProperties}
       onClick={() => {
         if (suppressClick.current) { suppressClick.current = false; return; }
         setStickers(items => items.map(item => item.id === sticker.id ? {...item, model:(item.model+1)%models.length, angle:Math.random()*50-25} : item));
@@ -109,6 +115,10 @@ export default function HeroStickers() {
         if (event.button !== 0 || !event.isPrimary) return;
         suppressClick.current = false;
         drag.current = {id:sticker.id,startX:event.clientX,startY:event.clientY,x:sticker.x,y:sticker.y,moved:false};
+        // The grabbed sticker lifts above the others and stays on top when dropped.
+        const z = ++topZ.current;
+        setStickers(items => items.map(item => item.id === sticker.id ? {...item, z} : item));
+        setDragging(sticker.id);
         event.currentTarget.setPointerCapture(event.pointerId);
       }}
       onPointerMove={event => {
@@ -121,8 +131,8 @@ export default function HeroStickers() {
         const pos = clamp(current.x+dx/rect.width*100,current.y+dy/rect.height*100);
         setStickers(items => items.map(item => item.id===sticker.id ? {...item,...pos}:item));
       }}
-      onPointerUp={event => { suppressClick.current=drag.current?.moved ?? false; drag.current=null; if(event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}
-      onPointerCancel={() => {drag.current=null;suppressClick.current=true;}}
+      onPointerUp={event => { suppressClick.current=drag.current?.moved ?? false; drag.current=null; setDragging(null); if(event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}
+      onPointerCancel={() => {drag.current=null;suppressClick.current=true;setDragging(null);}}
     ><img src={source(sticker.model)} alt="" draggable={false} style={{transform:`rotate(${sticker.angle}deg)`}} /></button>)}
   </div>;
 }

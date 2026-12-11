@@ -1,5 +1,6 @@
 .campus-home {
-  --cream: var(--trilha-paper);
+  /* Near-white page; the shared --trilha-paper stays warm for the community site. */
+  --cream: #fffefb;
   --mint: var(--trilha-mint);
   --ink: var(--trilha-ink);
   --midnight: var(--trilha-ink);
@@ -13,6 +14,7 @@
 body:has(.campus-home)::before {
   display: none;
 }
+body:has(.campus-home) { background:#fffefb; }
 .campus-home * {
   box-sizing: border-box;
 }
@@ -395,7 +397,7 @@ body:has(.campus-home)::before {
 
 .campus-brand span { font-family:var(--font-poppins),sans-serif; text-transform:lowercase; font-weight:700; }
 .campus-hero { padding-top:0; gap:0; }
-.campus-hero-copy { min-height:calc(100svh - 110px); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:50px 0 90px; }
+.campus-hero-copy { min-height:calc(100svh - var(--campus-nav-h, 110px)); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:50px 0 90px; }
 .campus-hero-photo { margin-top:25px; }
 .campus-shortcuts { max-width:1060px; gap:0; margin:0 auto 55px; border-block:1px solid #00092820; }
 .campus-shortcuts > a,.campus-shortcuts > a:nth-child(2) { border-radius:0; background:transparent; box-shadow:none; padding:26px; gap:18px; transition:background-color 200ms; }
@@ -420,7 +422,7 @@ body:has(.campus-home)::before {
 .project-showcase-copy a { display:inline-flex; align-items:center; gap:14px; margin-top:22px; color:var(--trilha-cream); font-size:13px; padding-bottom:6px; border-bottom:1px solid #a0b5ff70; }
 .project-showcase-copy a:hover { color:var(--trilha-sky); }
 @media(max-width:720px) {
- .campus-hero-copy { min-height:calc(100svh - 150px); padding:40px 0 65px; }
+ .campus-hero-copy { min-height:calc(100svh - var(--campus-nav-h, 150px)); padding:40px 0 65px; }
  .campus-shortcuts { width:90%; grid-template-columns:1fr; }
  .campus-shortcuts > a:first-child { border-right:0; border-bottom:1px solid #00092820; }
  .project-showcase-grid { grid-template-columns:1fr; }
@@ -475,7 +477,7 @@ body:has(.campus-home)::before {
  .campus-hero-stickers img + img { top:auto; bottom:3%; right:2%; }
  .campus-stickers img { width:100px; opacity:.075; }
 }
-.hero-sticker-playground { position:absolute; top:0; left:50%; transform:translateX(-50%); width:100vw; height:min(100%,calc(100svh - 110px)); z-index:2; pointer-events:none; overflow:clip; }
+.hero-sticker-playground { position:absolute; top:0; left:50%; transform:translateX(-50%); width:100vw; height:min(100%,calc(100svh - var(--campus-nav-h, 110px))); z-index:2; pointer-events:none; overflow:clip; }
 .hero-play-sticker { position:absolute; width:min(165px,12vw); height:min(165px,12vw); padding:15px; border:0; background:none; pointer-events:auto; cursor:grab; touch-action:none; }
 .hero-play-sticker img { width:100%; height:100%; object-fit:contain; user-select:none; transition:filter .18s; }
 .hero-play-sticker:hover img { filter:drop-shadow(0 3px 2px #00092830); }
@@ -524,11 +526,11 @@ body:has(.campus-home)::before {
 .campus-photo-story { width:min(80vw,var(--trilha-content-width)); display:grid; grid-template-columns:1.6fr 1fr; grid-template-rows:1fr 1fr; gap:20px 28px; margin:24px auto 48px; padding:14px 6px; align-self:center; }
 .campus-photo-print { margin:0; padding:7px; background:#fffdf9; border:1px solid #00092812; border-radius:4px; box-shadow:0 5px 14px #00092812; }
 .campus-photo-print img { display:block; width:100%; height:100%; object-fit:cover; border-radius:2px; }
-.campus-photo-class { grid-row:1 / 3; transform:rotate(-2deg); }
+.campus-photo-class { grid-row:1 / 3; rotate:-2deg; }
 .campus-photo-class img { min-height:340px; object-position:58% center; }
-.campus-photo-project { transform:rotate(3deg); width:88%; justify-self:center; }
+.campus-photo-project { rotate:3deg; width:88%; justify-self:center; }
 .campus-photo-project img { aspect-ratio:350 / 196; }
-.campus-photo-community { transform:rotate(-3deg); }
+.campus-photo-community { rotate:-3deg; }
 .campus-photo-community img { aspect-ratio:2 / 1; object-position:center 57%; }
 @media(max-width:700px) {
  .campus-photo-story { width:92vw; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:30px; }
@@ -564,10 +566,115 @@ body:has(.campus-home)::before {
  .campus-nav-actions .campus-button { padding:8px 10px; font-size:10px; gap:6px; }
  .campus-menu-toggle { display:grid; place-items:center; width:36px; height:36px; border:0; background:transparent; color:inherit; }
  .campus-nav .campus-nav-links { display:none; }
- .campus-nav-open .campus-nav-links { display:flex; width:100%; box-sizing:border-box; flex-direction:column; align-items:stretch; gap:0; padding:8px 16px; border-radius:14px; background:#fcfaf5; }
+ .campus-nav-open .campus-nav-links { display:flex; width:100%; box-sizing:border-box; flex-direction:column; align-items:stretch; gap:0; padding:8px 16px; border-radius:14px; background:#fffefb; }
  .campus-nav-open .campus-nav-links a { padding:12px 0; }
  .campus-nav-open .campus-nav-links a::after { bottom:6px; }
 }
 
 .campus-class-short { display:none; }
 @media(max-width:380px) { .campus-class-label { display:none; } .campus-class-short { display:inline; } }
+
+/* ============== MOTION ==============
+   One easing family for the whole home: a soft ease-out that lands gently.
+   The hero plays once on load; everything below reveals as it scrolls in. */
+.campus-home { --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1); --ease-out-pop: cubic-bezier(0.34, 1.4, 0.64, 1); }
+
+@keyframes campus-fade-up { from { opacity:0; translate:0 14px; } }
+@keyframes campus-fade-down { from { opacity:0; translate:0 -10px; } }
+/* Hero: things come into focus rather than slide in. */
+@keyframes campus-focus-in { from { opacity:0; filter:blur(8px); } }
+@keyframes campus-sticker-in { from { opacity:0; scale:.92; } }
+@keyframes campus-rise { from { opacity:0; translate:0 22px; } }
+
+/* Hero entrance: nav, eyebrow, headline word by word, then copy and actions. */
+.campus-nav { animation: campus-fade-down 700ms var(--ease-out-soft) 80ms backwards; }
+.campus-hero-copy > .campus-eyebrow { display:inline-block; animation: campus-focus-in 900ms var(--ease-out-soft) 100ms backwards; }
+.hero-word { display:inline-block; }
+.hero-word > span { display:inline-block; animation: campus-focus-in 1000ms var(--ease-out-soft) calc(220ms + var(--w, 0) * 70ms) backwards; }
+.campus-hero-copy > p { animation: campus-focus-in 1000ms var(--ease-out-soft) 760ms backwards; }
+/* Buttons only fade: blurring hard edges and their offset shadow reads as smeared. */
+.campus-hero-copy > .campus-actions { animation: campus-fade 700ms ease-out 900ms backwards; }
+.hero-play-sticker { animation: campus-sticker-in 700ms var(--ease-out-soft) var(--d, 0ms) backwards; }
+.hero-play-sticker img { transition: filter 180ms ease, scale 150ms ease-out; }
+.hero-play-sticker:active img { scale:.94; }
+
+/* Scroll reveals. Content stays visible until the observer is running. */
+.campus-home .reveal { transition: opacity 700ms var(--ease-out-soft), translate 800ms var(--ease-out-soft); }
+.reveal-ready .campus-home .reveal:not(.in) { opacity:0; translate:0 26px; }
+/* Grids hold still and let their items arrive in order instead. */
+.reveal-ready .campus-home .reveal-stagger:not(.in) { opacity:1; translate:none; }
+.reveal-ready .campus-home .reveal-stagger:not(.in) > * { opacity:0; }
+.campus-home .reveal-stagger.in > * { animation: campus-rise 750ms var(--ease-out-soft) calc(min(var(--i, 0), 8) * 70ms) backwards; }
+.campus-shortcuts > :nth-child(2) { --i:1; }
+.campus-home .section-head.reveal .lede { transition: opacity 700ms var(--ease-out-soft) 90ms, translate 800ms var(--ease-out-soft) 90ms; }
+.reveal-ready .campus-home .section-head.reveal:not(.in) .lede { opacity:0; translate:0 12px; }
+
+/* Photos land like prints dropped on a table, then lift when pointed at. */
+.campus-photo-print.reveal { transition: opacity 700ms var(--ease-out-soft) calc(var(--i, 0) * 120ms), translate 900ms var(--ease-out-soft) calc(var(--i, 0) * 120ms), scale 900ms var(--ease-out-soft) calc(var(--i, 0) * 120ms), rotate 900ms var(--ease-out-soft) calc(var(--i, 0) * 120ms), box-shadow 300ms ease; }
+.reveal-ready .campus-home .campus-photo-print.reveal:not(.in) { translate:0 40px; scale:1.04; }
+/* A print waits for its photo, so it never lands as an empty frame. */
+.reveal-ready .campus-home .campus-photo-print.reveal:not([data-loaded]) { opacity:0; translate:0 40px; scale:1.04; }
+/* Large image blocks fade in place; sliding them reads as layout shift. */
+.reveal-ready .campus-home .about-gallery.reveal:not(.in) { translate:none; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion: no-preference) {
+ .campus-photo-print.in:hover { rotate:0deg; scale:1.02; box-shadow:0 14px 34px #0009281f; z-index:2; transition-delay:0ms; transition-duration:350ms; }
+}
+
+/* Small directional nudges on links that lead somewhere. */
+.campus-actions svg,.campus-shortcuts > a > svg,.campus-button svg,.campus-footer nav a svg { transition: translate 200ms var(--ease-out-soft); }
+@media (hover:hover) and (pointer:fine) {
+ .campus-actions a:hover svg,.campus-button:hover svg,.campus-footer nav a:hover svg,.campus-shortcuts > a:hover > svg:last-child { translate:3px -3px; }
+ .campus-actions a:first-child:hover svg { translate:4px 0; }
+ .campus-shortcuts > a:hover > svg:first-child { translate:0 -2px; }
+}
+.campus-footer nav a { transition: color 150ms ease; }
+.campus-footer nav a:hover { color:var(--trilha-mint); }
+
+@media (prefers-reduced-motion: reduce) {
+ .campus-nav,.campus-hero-copy > .campus-eyebrow,.campus-hero-copy > p,.campus-hero-copy > .campus-actions,.hero-play-sticker,.campus-home .reveal-stagger.in > * { animation-name: campus-fade; animation-duration: 300ms; }
+ .hero-word > span { animation: campus-fade 300ms ease-out backwards; }
+ .reveal-ready .campus-home .reveal:not(.in),.reveal-ready .campus-home .section-head.reveal:not(.in) .lede,.reveal-ready .campus-home .campus-photo-print.reveal:not(.in) { translate:none; scale:none; }
+ .campus-home .reveal,.campus-photo-print.reveal { transition: opacity 300ms ease-out; }
+ .campus-actions svg,.campus-shortcuts > a > svg,.campus-button svg,.campus-footer nav a svg,.hero-play-sticker img { transition:none; }
+}
+@keyframes campus-fade { from { opacity:0; } }
+
+/* Large, faint paper stains behind everything — felt more than seen.
+   Low-frequency noise keeps only its peaks, so it reads as blotches, not grain. */
+.campus-home::before {
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0026' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .24 2.6 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  background-size:1400px 1400px;
+  opacity:.11;
+}
+.campus-home > * { position:relative; z-index:1; }
+
+/* Hero borrows the community site's sticker table: a translucent cream tint over the paper,
+   stickers that sit on the surface with a real shadow and lift when handled.
+   The cream ends with the hero, which is also the break into the page below. */
+.campus-nav,.campus-hero-copy { background:rgb(253 244 229 / .5); box-shadow:0 0 0 100vmax rgb(253 244 229 / .5); clip-path:inset(0 -100vmax); }
+.campus-nav { z-index:2; }
+@keyframes campus-sticker-pop { from { opacity:0; scale:.6; } }
+.hero-play-sticker { animation: campus-sticker-pop 600ms cubic-bezier(.2,.9,.3,1.3) var(--d, 0ms) backwards; }
+.hero-play-sticker img { filter:drop-shadow(0 6px 10px rgb(0 9 40 / .18)); transition: filter 200ms ease, scale 200ms ease; }
+.hero-play-sticker:hover img { filter:drop-shadow(0 6px 10px rgb(0 9 40 / .18)); }
+@media (hover:hover) and (pointer:fine) { .hero-play-sticker:hover img { scale:1.04; } }
+.hero-play-sticker.is-dragging img,.hero-play-sticker.is-dragging:active img { scale:1.08; filter:drop-shadow(0 18px 24px rgb(0 9 40 / .28)); }
+@media (prefers-reduced-motion: reduce) {
+ .hero-play-sticker { animation: campus-fade 300ms ease-out var(--d, 0ms) backwards; }
+ .hero-play-sticker img,.hero-play-sticker.is-dragging img { scale:none; }
+}
+
+/* The hero ends on a hard edge; a quiet cue points past it. */
+.campus-hero-copy > .campus-scroll-cue { position:absolute; left:50%; bottom:28px; translate:-50% 0; display:inline-flex; align-items:center; gap:8px; font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#52617b; white-space:nowrap; animation: campus-fade 800ms ease-out 1300ms backwards; transition: color 150ms ease; }
+.campus-scroll-cue svg { transition: translate 200ms var(--ease-out-soft); }
+.campus-scroll-cue:hover { color:var(--trilha-ink); }
+@media (hover:hover) and (pointer:fine) { .campus-scroll-cue:hover svg { translate:0 3px; } }
+.campus-photo-story { margin-top:72px; scroll-margin-top:40px; }
+@media (max-width:700px) { .campus-photo-story { margin-top:48px; } .campus-scroll-cue { bottom:18px; } }
+
+/* The photos sit on a full-bleed ink band, butted against the hero:
+   the hardest break on the page, between the opening and everything below. */
+.campus-photo-story { --band:var(--trilha-ink); margin:0 auto 55px; padding:72px 6px; background:var(--band); box-shadow:0 0 0 100vmax var(--band); clip-path:inset(0 -100vmax); }
+.campus-photo-print { border-color:transparent; box-shadow:0 10px 24px rgb(0 9 40 / .28); }
+@media (max-width:700px) { .campus-photo-story { margin-top:0; padding:44px 6px; } }
